@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -29,12 +29,37 @@ export default function GameScreen() {
   const config: GameConfig = {
     p1Name: params.p1Name ?? 'Player 1',
     p2Name: params.p2Name ?? 'Player 2',
-    timeLimit: (Number(params.timeLimit) as GameConfig['timeLimit']) ?? 30,
-    tournamentLength: (Number(params.tournamentLength) as GameConfig['tournamentLength']) ?? 3,
+    timeLimit: (Number(params.timeLimit) as GameConfig['timeLimit']) ?? 5,
+    tournamentLength: (Number(params.tournamentLength) as GameConfig['tournamentLength']) ?? 1,
   };
 
   const engine = useGameEngine(config);
   const sounds = useSounds();
+  const containerHeightRef = useRef(0);
+  const [p1Flash, setP1Flash] = useState(false);
+  const [p2Flash, setP2Flash] = useState(false);
+
+  const triggerFlash = useCallback((player: 'p1' | 'p2') => {
+    if (player === 'p1') {
+      setP1Flash(true);
+      setTimeout(() => setP1Flash(false), 80);
+    } else {
+      setP2Flash(true);
+      setTimeout(() => setP2Flash(false), 80);
+    }
+  }, []);
+
+  const handleTouch = useCallback((e: any) => {
+    if (engine.phase !== 'playing') return;
+    const h = containerHeightRef.current;
+    const { changedTouches } = e.nativeEvent;
+    for (let i = 0; i < changedTouches.length; i++) {
+      const touch = changedTouches[i];
+      const player: 'p1' | 'p2' = touch.locationY < h / 2 ? 'p1' : 'p2';
+      engine.handleTap(player);
+      triggerFlash(player);
+    }
+  }, [engine.phase, engine.handleTap, triggerFlash]);
 
   useEffect(() => {
     if (engine.phase !== 'countdown') return;
@@ -43,7 +68,7 @@ export default function GameScreen() {
     } else {
       sounds.playGo();
     }
-  }, [engine.countdown, engine.phase, sounds]);
+  }, [engine.countdown, engine.phase]);
 
   useEffect(() => {
     if (engine.phase === 'playing') {
@@ -57,14 +82,14 @@ export default function GameScreen() {
     if (engine.phase === 'round-end' && engine.roundWinner) {
       sounds.playRoundEnd(engine.roundWinner);
     }
-  }, [engine.phase, engine.roundWinner, sounds]);
+  }, [engine.phase, engine.roundWinner]);
 
   useEffect(() => {
     if (engine.phase === 'tournament-end') {
       sounds.stopMusic();
       sounds.playVictory();
     }
-  }, [engine.phase, sounds]);
+  }, [engine.phase]);
 
   if (engine.phase === 'tournament-end') {
     const winner = engine.tournamentWinner;
@@ -92,17 +117,18 @@ export default function GameScreen() {
     );
   }
 
-  const isPlaying = engine.phase === 'playing';
-
   return (
-    <View style={styles.gameContainer}>
+    <View
+      style={styles.gameContainer}
+      onLayout={(e) => { containerHeightRef.current = e.nativeEvent.layout.height; }}
+      onTouchStart={handleTouch}
+    >
       <StatusBar hidden />
 
       <TapZone
         player="p1"
         tapCount={engine.taps.p1}
-        onTap={() => engine.handleTap('p1')}
-        disabled={!isPlaying}
+        flash={p1Flash}
         playerName={config.p1Name}
       />
 
@@ -111,8 +137,7 @@ export default function GameScreen() {
       <TapZone
         player="p2"
         tapCount={engine.taps.p2}
-        onTap={() => engine.handleTap('p2')}
-        disabled={!isPlaying}
+        flash={p2Flash}
         playerName={config.p2Name}
       />
 
@@ -168,13 +193,6 @@ const styles = StyleSheet.create({
     color: Colors.white,
     textAlign: 'center',
     letterSpacing: -2,
-  },
-  seriesResult: {
-    fontSize: 18,
-    color: 'rgba(255,255,255,0.65)',
-    fontWeight: '700',
-    letterSpacing: 2,
-    fontVariant: ['tabular-nums'],
   },
   victoryActions: {
     gap: 12,
