@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { Pressable, Text, StyleSheet, View } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { Colors } from '@/constants/theme';
 
@@ -14,7 +14,7 @@ interface TapZoneProps {
 export function TapZone({ player, tapCount, onTap, disabled, playerName }: TapZoneProps) {
   const [flash, setFlash] = useState(false);
 
-  const handlePress = useCallback(() => {
+  const handleTouch = useCallback(() => {
     onTap();
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setFlash(true);
@@ -26,14 +26,14 @@ export function TapZone({ player, tapCount, onTap, disabled, playerName }: TapZo
   const accentColor = player === 'p1' ? Colors.p1 : Colors.p2;
 
   return (
-    <Pressable
+    <View
       style={[
         styles.container,
         { backgroundColor: flash ? flashBg : zoneBg },
         player === 'p1' && styles.rotated,
       ]}
-      onPress={handlePress}
-      disabled={disabled}
+      onStartShouldSetResponder={() => !disabled}
+      onResponderGrant={handleTouch}
     >
       <View style={styles.content}>
         <Text style={[styles.tapCount, { color: accentColor, fontVariant: ['tabular-nums'] }]}>
@@ -42,7 +42,7 @@ export function TapZone({ player, tapCount, onTap, disabled, playerName }: TapZo
         <Text style={styles.tapHint}>TAP</Text>
       </View>
       <Text style={styles.playerName}>{playerName.toUpperCase()}</Text>
-    </Pressable>
+    </View>
   );
 }
 
