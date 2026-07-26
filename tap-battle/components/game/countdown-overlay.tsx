@@ -14,7 +14,7 @@ export function CountdownOverlay({ countdown, visible }: CountdownOverlayProps) 
 
   return (
     <View style={styles.overlay} pointerEvents="box-only">
-      <Text style={[styles.countdownText, isGo && styles.goText]}>
+      <Text style={[styles.number, isGo && styles.go]}>
         {countdown}
       </Text>
     </View>
@@ -24,20 +24,20 @@ export function CountdownOverlay({ countdown, visible }: CountdownOverlayProps) 
 const styles = StyleSheet.create({
   overlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(255,255,255,0.92)',
+    backgroundColor: 'rgba(0,0,0,0.88)',
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 10,
   },
-  countdownText: {
-    fontSize: 120,
+  number: {
+    fontSize: 128,
     fontWeight: '900',
-    color: Colors.timerText,
-    lineHeight: 130,
+    color: Colors.white,
+    lineHeight: 136,
   },
-  goText: {
-    fontSize: 80,
+  go: {
+    fontSize: 72,
     color: Colors.p2,
-    letterSpacing: 4,
+    letterSpacing: 8,
   },
 });

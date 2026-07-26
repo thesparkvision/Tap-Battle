@@ -3,10 +3,10 @@ import {
   View,
   Text,
   StyleSheet,
-  SafeAreaView,
   TouchableOpacity,
   StatusBar,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useGameEngine } from '@/hooks/use-game-engine';
 import { TapZone } from '@/components/game/tap-zone';
@@ -37,32 +37,32 @@ export default function GameScreen() {
   if (engine.phase === 'tournament-end') {
     const winner = engine.tournamentWinner;
     const winnerName = winner === 'p1' ? config.p1Name : config.p2Name;
-    const winnerColor = winner === 'p1' ? Colors.p1 : Colors.p2;
+    const winnerBg = winner === 'p1' ? Colors.p1 : Colors.p2;
 
     return (
-      <SafeAreaView style={styles.victoryContainer}>
+      <SafeAreaView style={[styles.victoryContainer, { backgroundColor: winnerBg }]}>
         <StatusBar hidden />
-        <Text style={styles.trophyText}>🏆</Text>
-        <Text style={styles.championLabel}>TOURNAMENT{'\n'}CHAMPION</Text>
-        <Text style={[styles.championName, { color: winnerColor }]}>{winnerName}</Text>
-        <Text style={styles.seriesResult}>
-          Final Series: {engine.roundWins.p1} — {engine.roundWins.p2}
-        </Text>
+        <View style={styles.victoryContent}>
+          <Text style={styles.championLabel}>TOURNAMENT CHAMPION</Text>
+          <Text style={styles.championName}>{winnerName}</Text>
+          <Text style={styles.seriesResult}>
+            {engine.roundWins.p1} — {engine.roundWins.p2}
+          </Text>
+        </View>
 
-        <TouchableOpacity style={styles.playAgainBtn} onPress={engine.resetGame}>
-          <Text style={styles.playAgainText}>PLAY AGAIN</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity style={styles.newGameBtn} onPress={() => router.replace('/')}>
-          <Text style={styles.newGameText}>NEW GAME</Text>
-        </TouchableOpacity>
+        <View style={styles.victoryActions}>
+          <TouchableOpacity style={styles.playAgainBtn} onPress={engine.resetGame}>
+            <Text style={styles.playAgainText}>PLAY AGAIN</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.newGameBtn} onPress={() => router.replace('/')}>
+            <Text style={styles.newGameText}>NEW GAME</Text>
+          </TouchableOpacity>
+        </View>
       </SafeAreaView>
     );
   }
 
   const isPlaying = engine.phase === 'playing';
-  const showModal = engine.phase === 'round-end';
-  const showCountdown = engine.phase === 'countdown';
 
   return (
     <View style={styles.gameContainer}>
@@ -76,12 +76,7 @@ export default function GameScreen() {
         playerName={config.p1Name}
       />
 
-      <CenterBar
-        timeLeft={engine.timeLeft}
-        taps={engine.taps}
-        roundWins={engine.roundWins}
-        currentRound={engine.currentRound}
-      />
+      <CenterBar timeLeft={engine.timeLeft} />
 
       <TapZone
         player="p2"
@@ -91,16 +86,20 @@ export default function GameScreen() {
         playerName={config.p2Name}
       />
 
-      <CountdownOverlay countdown={engine.countdown} visible={showCountdown} />
+      <CountdownOverlay
+        countdown={engine.countdown}
+        visible={engine.phase === 'countdown'}
+      />
 
       <RoundResultModal
-        visible={showModal}
+        visible={engine.phase === 'round-end'}
         roundWinner={engine.roundWinner}
         taps={engine.taps}
         roundWins={engine.roundWins}
         currentRound={engine.currentRound}
         p1Name={config.p1Name}
         p2Name={config.p2Name}
+        isFinalRound={engine.tournamentWinner !== null}
         onContinue={engine.startNextRound}
       />
     </View>
@@ -114,64 +113,62 @@ const styles = StyleSheet.create({
   },
   victoryContainer: {
     flex: 1,
-    backgroundColor: Colors.background,
-    alignItems: 'center',
-    justifyContent: 'center',
+    justifyContent: 'space-between',
     padding: 32,
   },
-  trophyText: {
-    fontSize: 72,
-    marginBottom: 16,
+  victoryContent: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 16,
   },
   championLabel: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '700',
-    color: '#AAA',
+    color: 'rgba(255,255,255,0.65)',
     letterSpacing: 4,
     textAlign: 'center',
-    marginBottom: 16,
   },
   championName: {
-    fontSize: 48,
+    fontSize: 52,
     fontWeight: '900',
+    color: Colors.white,
     textAlign: 'center',
-    marginBottom: 16,
-    letterSpacing: -1,
+    letterSpacing: -2,
   },
   seriesResult: {
-    fontSize: 16,
-    color: '#999',
-    fontWeight: '600',
-    marginBottom: 56,
+    fontSize: 18,
+    color: 'rgba(255,255,255,0.65)',
+    fontWeight: '700',
+    letterSpacing: 2,
+    fontVariant: ['tabular-nums'],
+  },
+  victoryActions: {
+    gap: 12,
   },
   playAgainBtn: {
-    backgroundColor: Colors.timerText,
-    borderRadius: 16,
+    backgroundColor: Colors.white,
+    borderRadius: 14,
     paddingVertical: 18,
-    paddingHorizontal: 48,
-    marginBottom: 14,
-    width: '100%',
     alignItems: 'center',
   },
   playAgainText: {
-    fontSize: 17,
+    fontSize: 16,
     fontWeight: '900',
-    color: Colors.white,
-    letterSpacing: 2,
+    color: Colors.background,
+    letterSpacing: 3,
   },
   newGameBtn: {
-    borderRadius: 16,
+    borderRadius: 14,
     paddingVertical: 18,
-    paddingHorizontal: 48,
-    width: '100%',
     alignItems: 'center',
-    borderWidth: 2,
-    borderColor: '#E0E0E0',
+    borderWidth: 1.5,
+    borderColor: 'rgba(255,255,255,0.4)',
   },
   newGameText: {
-    fontSize: 17,
+    fontSize: 16,
     fontWeight: '700',
-    color: '#AAA',
-    letterSpacing: 2,
+    color: 'rgba(255,255,255,0.7)',
+    letterSpacing: 3,
   },
 });

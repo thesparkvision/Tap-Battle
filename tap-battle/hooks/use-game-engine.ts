@@ -21,7 +21,6 @@ export function useGameEngine(config: GameConfig): GameEngine {
     }
   };
 
-  // Countdown 3→2→1→GO→playing
   const startCountdown = useCallback(() => {
     setPhase('countdown');
     setCountdown(3);
@@ -38,7 +37,6 @@ export function useGameEngine(config: GameConfig): GameEngine {
         setCountdown('GO');
       } else {
         clearInterval(countInterval);
-        // Start actual game
         endTimeRef.current = Date.now() + config.timeLimit * 1000;
         setPhase('playing');
 
@@ -47,7 +45,6 @@ export function useGameEngine(config: GameConfig): GameEngine {
           if (remaining <= 0) {
             setTimeLeft(0);
             clearTimer();
-            // Determine winner after state flush
             setPhase('round-end');
           } else {
             setTimeLeft(remaining);
@@ -57,7 +54,8 @@ export function useGameEngine(config: GameConfig): GameEngine {
     }, 1000);
   }, [config.timeLimit]);
 
-  // Determine round winner when round ends
+  // Determine round winner and check tournament — but do NOT auto-advance phase to tournament-end.
+  // Phase stays 'round-end' so the modal shows. startNextRound() handles the transition.
   useEffect(() => {
     if (phase !== 'round-end') return;
 
@@ -71,14 +69,11 @@ export function useGameEngine(config: GameConfig): GameEngine {
 
       if (winner !== 'draw') {
         setRoundWins(prev => {
-          const updated = { ...prev, [winner]: prev[winner as 'p1' | 'p2'] + 1 };
+          const updated = { ...prev, [winner as 'p1' | 'p2']: prev[winner as 'p1' | 'p2'] + 1 };
           const winsNeeded = Math.ceil(config.tournamentLength / 2);
-
           if (updated[winner as 'p1' | 'p2'] >= winsNeeded) {
             setTournamentWinner(winner as 'p1' | 'p2');
-            setPhase('tournament-end');
           }
-
           return updated;
         });
       }
@@ -87,10 +82,10 @@ export function useGameEngine(config: GameConfig): GameEngine {
     });
   }, [phase, config.tournamentLength]);
 
-  // Start first round on mount
   useEffect(() => {
     startCountdown();
     return clearTimer;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleTap = useCallback((player: 'p1' | 'p2') => {
@@ -98,15 +93,19 @@ export function useGameEngine(config: GameConfig): GameEngine {
     setTaps(prev => ({ ...prev, [player]: prev[player] + 1 }));
   }, [phase]);
 
+  // On tap: if tournament is over → go to tournament-end, else → start next round
   const startNextRound = useCallback(() => {
     if (phase !== 'round-end') return;
+    if (tournamentWinner !== null) {
+      setPhase('tournament-end');
+      return;
+    }
     setCurrentRound(r => r + 1);
     startCountdown();
-  }, [phase, startCountdown]);
+  }, [phase, tournamentWinner, startCountdown]);
 
   const resetGame = useCallback(() => {
     clearTimer();
-    setPhase('idle');
     setCountdown(3);
     setTimeLeft(config.timeLimit);
     setTaps({ p1: 0, p2: 0 });
@@ -114,7 +113,6 @@ export function useGameEngine(config: GameConfig): GameEngine {
     setCurrentRound(1);
     setRoundWinner(null);
     setTournamentWinner(null);
-    // restart
     setTimeout(startCountdown, 100);
   }, [config.timeLimit, startCountdown]);
 

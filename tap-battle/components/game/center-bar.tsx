@@ -4,30 +4,12 @@ import { Colors } from '@/constants/theme';
 
 interface CenterBarProps {
   timeLeft: number;
-  taps: { p1: number; p2: number };
-  roundWins: { p1: number; p2: number };
-  currentRound: number;
 }
 
-export function CenterBar({ timeLeft, taps, roundWins, currentRound }: CenterBarProps) {
-  const totalTaps = taps.p1 + taps.p2;
-  const p1Progress = totalTaps === 0 ? 0.5 : taps.p1 / totalTaps;
-
+export function CenterBar({ timeLeft }: CenterBarProps) {
   return (
-    <View style={styles.container} pointerEvents="box-none">
-      <View style={styles.progressTrack} pointerEvents="none">
-        <View style={[styles.progressFill, { flex: p1Progress }]} />
-        <View style={[styles.progressFillP2, { flex: 1 - p1Progress }]} />
-      </View>
-
-      <View style={styles.scoreRow} pointerEvents="none">
-        <Text style={styles.scoreText}>{taps.p1}</Text>
-        <View style={styles.centerInfo}>
-          <Text style={styles.timerText}>{timeLeft}s</Text>
-          <Text style={styles.roundText}>R{currentRound} · {roundWins.p1}-{roundWins.p2}</Text>
-        </View>
-        <Text style={styles.scoreText}>{taps.p2}</Text>
-      </View>
+    <View style={styles.container} pointerEvents="none">
+      <Text style={styles.timer}>{timeLeft}</Text>
     </View>
   );
 }
@@ -35,52 +17,18 @@ export function CenterBar({ timeLeft, taps, roundWins, currentRound }: CenterBar
 const styles = StyleSheet.create({
   container: {
     backgroundColor: Colors.centerBar,
-    height: 60,
+    height: 56,
     justifyContent: 'center',
-    paddingHorizontal: 16,
+    alignItems: 'center',
     borderTopWidth: StyleSheet.hairlineWidth,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderColor: '#E0E0E0',
+    borderColor: Colors.border,
   },
-  progressTrack: {
-    flexDirection: 'row',
-    height: 4,
-    borderRadius: 2,
-    overflow: 'hidden',
-    marginBottom: 6,
-  },
-  progressFill: {
-    backgroundColor: Colors.p1,
-  },
-  progressFillP2: {
-    backgroundColor: Colors.p2,
-  },
-  scoreRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  scoreText: {
-    fontSize: 20,
-    fontWeight: '800',
-    color: Colors.scoreText,
-    width: 48,
-    textAlign: 'center',
-  },
-  centerInfo: {
-    alignItems: 'center',
-    flex: 1,
-  },
-  timerText: {
-    fontSize: 18,
+  timer: {
+    fontSize: 32,
     fontWeight: '900',
     color: Colors.timerText,
-    lineHeight: 20,
-  },
-  roundText: {
-    fontSize: 11,
-    fontWeight: '500',
-    color: '#888',
-    letterSpacing: 0.5,
+    fontVariant: ['tabular-nums'],
+    letterSpacing: -1,
   },
 });

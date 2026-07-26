@@ -21,24 +21,27 @@ export function TapZone({ player, tapCount, onTap, disabled, playerName }: TapZo
     setTimeout(() => setFlash(false), 80);
   }, [onTap]);
 
-  const bgColor = player === 'p1' ? Colors.p1 : Colors.p2;
-  const flashColor = player === 'p1' ? Colors.p1Dark : Colors.p2Dark;
+  const zoneBg = player === 'p1' ? Colors.p1Zone : Colors.p2Zone;
+  const flashBg = player === 'p1' ? Colors.p1Dark : Colors.p2Dark;
+  const accentColor = player === 'p1' ? Colors.p1 : Colors.p2;
 
   return (
     <Pressable
       style={[
         styles.container,
-        { backgroundColor: flash ? flashColor : bgColor },
+        { backgroundColor: flash ? flashBg : zoneBg },
         player === 'p1' && styles.rotated,
       ]}
       onPress={handlePress}
       disabled={disabled}
     >
       <View style={styles.content}>
-        <Text style={styles.playerName}>{playerName}</Text>
-        <Text style={styles.tapCount}>{tapCount}</Text>
-        <Text style={styles.tapHint}>TAP!</Text>
+        <Text style={[styles.tapCount, { color: accentColor, fontVariant: ['tabular-nums'] }]}>
+          {tapCount}
+        </Text>
+        <Text style={styles.tapHint}>TAP</Text>
       </View>
+      <Text style={styles.playerName}>{playerName.toUpperCase()}</Text>
     </Pressable>
   );
 }
@@ -54,27 +57,25 @@ const styles = StyleSheet.create({
   },
   content: {
     alignItems: 'center',
-    gap: 8,
-  },
-  playerName: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: Colors.white,
-    opacity: 0.85,
-    textTransform: 'uppercase',
-    letterSpacing: 2,
   },
   tapCount: {
-    fontSize: 72,
+    fontSize: 112,
     fontWeight: '900',
-    color: Colors.white,
-    lineHeight: 80,
+    lineHeight: 120,
   },
   tapHint: {
-    fontSize: 14,
+    fontSize: 12,
     fontWeight: '700',
-    color: Colors.white,
-    opacity: 0.6,
-    letterSpacing: 4,
+    color: Colors.muted,
+    letterSpacing: 6,
+    marginTop: -8,
+  },
+  playerName: {
+    position: 'absolute',
+    bottom: 20,
+    fontSize: 11,
+    fontWeight: '700',
+    color: Colors.muted,
+    letterSpacing: 3,
   },
 });

@@ -4,7 +4,7 @@ export interface GameConfig {
   p1Name: string;
   p2Name: string;
   timeLimit: 20 | 30 | 60;
-  tournamentLength: 3 | 5;
+  tournamentLength: 1 | 3 | 5;
 }
 
 export interface GameEngine {

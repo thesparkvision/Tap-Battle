@@ -15,7 +15,12 @@ import { Colors } from '@/constants/theme';
 import { GameConfig } from '@/types/game';
 
 const TIME_OPTIONS: GameConfig['timeLimit'][] = [20, 30, 60];
-const TOURNAMENT_OPTIONS: GameConfig['tournamentLength'][] = [3, 5];
+const TOURNAMENT_OPTIONS: GameConfig['tournamentLength'][] = [1, 3, 5];
+
+function tournamentLabel(n: GameConfig['tournamentLength']): string {
+  if (n === 1) return '1 Round';
+  return `Best of ${n}`;
+}
 
 export default function SetupScreen() {
   const router = useRouter();
@@ -24,8 +29,10 @@ export default function SetupScreen() {
   const [timeLimit, setTimeLimit] = useState<GameConfig['timeLimit']>(30);
   const [tournamentLength, setTournamentLength] = useState<GameConfig['tournamentLength']>(3);
 
+  const canStart = p1Name.trim().length > 0 && p2Name.trim().length > 0;
+
   const handleStart = () => {
-    if (!p1Name.trim() || !p2Name.trim()) return;
+    if (!canStart) return;
     router.push({
       pathname: '/game',
       params: {
@@ -44,33 +51,41 @@ export default function SetupScreen() {
         style={styles.flex}
       >
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-          <Text style={styles.title}>TAP{'\n'}BATTLE</Text>
-          <Text style={styles.subtitle}>Who taps fastest?</Text>
+          <View style={styles.titleBlock}>
+            <Text style={[styles.titleWord, { color: Colors.p1 }]}>TAP</Text>
+            <Text style={[styles.titleWord, { color: Colors.p2 }]}>BATTLE</Text>
+          </View>
 
           <View style={styles.section}>
             <Text style={styles.label}>PLAYER 1</Text>
-            <TextInput
-              style={[styles.input, styles.inputP1]}
-              value={p1Name}
-              onChangeText={setP1Name}
-              placeholder="Enter name"
-              placeholderTextColor="#FFC0B0"
-              maxLength={12}
-              autoCorrect={false}
-            />
+            <View style={[styles.inputWrapper, { borderLeftColor: Colors.p1 }]}>
+              <TextInput
+                style={styles.input}
+                value={p1Name}
+                onChangeText={setP1Name}
+                placeholder="Enter name"
+                placeholderTextColor={Colors.muted}
+                maxLength={12}
+                autoCorrect={false}
+                selectionColor={Colors.p1}
+              />
+            </View>
           </View>
 
           <View style={styles.section}>
             <Text style={styles.label}>PLAYER 2</Text>
-            <TextInput
-              style={[styles.input, styles.inputP2]}
-              value={p2Name}
-              onChangeText={setP2Name}
-              placeholder="Enter name"
-              placeholderTextColor="#A0E8E0"
-              maxLength={12}
-              autoCorrect={false}
-            />
+            <View style={[styles.inputWrapper, { borderLeftColor: Colors.p2 }]}>
+              <TextInput
+                style={styles.input}
+                value={p2Name}
+                onChangeText={setP2Name}
+                placeholder="Enter name"
+                placeholderTextColor={Colors.muted}
+                maxLength={12}
+                autoCorrect={false}
+                selectionColor={Colors.p2}
+              />
+            </View>
           </View>
 
           <View style={styles.section}>
@@ -91,7 +106,7 @@ export default function SetupScreen() {
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.label}>TOURNAMENT</Text>
+            <Text style={styles.label}>FORMAT</Text>
             <View style={styles.optionRow}>
               {TOURNAMENT_OPTIONS.map(n => (
                 <TouchableOpacity
@@ -100,7 +115,7 @@ export default function SetupScreen() {
                   onPress={() => setTournamentLength(n)}
                 >
                   <Text style={[styles.optionText, tournamentLength === n && styles.optionTextActive]}>
-                    Best of {n}
+                    {tournamentLabel(n)}
                   </Text>
                 </TouchableOpacity>
               ))}
@@ -108,11 +123,11 @@ export default function SetupScreen() {
           </View>
 
           <TouchableOpacity
-            style={[styles.startBtn, (!p1Name.trim() || !p2Name.trim()) && styles.startBtnDisabled]}
+            style={[styles.startBtn, !canStart && styles.startBtnDisabled]}
             onPress={handleStart}
-            disabled={!p1Name.trim() || !p2Name.trim()}
+            disabled={!canStart}
           >
-            <Text style={styles.startBtnText}>START GAME</Text>
+            <Text style={styles.startBtnText}>START</Text>
           </TouchableOpacity>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -130,19 +145,14 @@ const styles = StyleSheet.create({
     padding: 28,
     paddingTop: 48,
   },
-  title: {
-    fontSize: 64,
-    fontWeight: '900',
-    color: Colors.timerText,
-    lineHeight: 68,
-    letterSpacing: -2,
-    marginBottom: 8,
+  titleBlock: {
+    marginBottom: 48,
   },
-  subtitle: {
-    fontSize: 16,
-    color: '#999',
-    marginBottom: 40,
-    fontWeight: '500',
+  titleWord: {
+    fontSize: 80,
+    fontWeight: '900',
+    lineHeight: 84,
+    letterSpacing: -3,
   },
   section: {
     marginBottom: 28,
@@ -150,65 +160,61 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#AAA',
+    color: Colors.muted,
     letterSpacing: 3,
     marginBottom: 10,
   },
-  input: {
-    borderWidth: 2,
+  inputWrapper: {
+    backgroundColor: Colors.surface,
     borderRadius: 12,
-    padding: 14,
+    borderLeftWidth: 4,
+    overflow: 'hidden',
+  },
+  input: {
+    padding: 16,
     fontSize: 18,
     fontWeight: '700',
-    color: Colors.timerText,
-  },
-  inputP1: {
-    borderColor: Colors.p1,
-    backgroundColor: '#FFF8F8',
-  },
-  inputP2: {
-    borderColor: Colors.p2,
-    backgroundColor: '#F8FFFE',
+    color: Colors.white,
   },
   optionRow: {
     flexDirection: 'row',
-    gap: 10,
+    gap: 8,
   },
   optionBtn: {
     flex: 1,
     paddingVertical: 12,
-    borderRadius: 12,
-    borderWidth: 2,
-    borderColor: '#E0E0E0',
+    borderRadius: 10,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.border,
     alignItems: 'center',
-    backgroundColor: Colors.background,
+    backgroundColor: Colors.surface,
   },
   optionBtnActive: {
-    borderColor: Colors.timerText,
-    backgroundColor: Colors.timerText,
+    borderColor: Colors.white,
+    backgroundColor: Colors.white,
   },
   optionText: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '700',
-    color: '#AAA',
+    color: Colors.muted,
   },
   optionTextActive: {
-    color: Colors.white,
+    color: Colors.background,
   },
   startBtn: {
-    backgroundColor: Colors.timerText,
-    borderRadius: 16,
-    padding: 18,
+    backgroundColor: Colors.white,
+    borderRadius: 14,
+    padding: 20,
     alignItems: 'center',
-    marginTop: 12,
+    marginTop: 16,
   },
   startBtnDisabled: {
-    opacity: 0.35,
+    opacity: 0.3,
   },
   startBtnText: {
-    fontSize: 18,
+    fontSize: 17,
     fontWeight: '900',
-    color: Colors.white,
-    letterSpacing: 2,
+    color: Colors.background,
+    letterSpacing: 3,
   },
 });
