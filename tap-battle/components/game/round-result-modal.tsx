@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Modal, View, Text, StyleSheet, Pressable } from 'react-native';
 import { Colors } from '@/constants/theme';
 
@@ -35,9 +35,25 @@ export function RoundResultModal({
     winnerColor = Colors.p2;
   }
 
+  const [dismissable, setDismissable] = useState(false);
+
+  useEffect(() => {
+    if (!visible) {
+      setDismissable(false);
+      return;
+    }
+    const timer = setTimeout(() => setDismissable(true), 600);
+    return () => clearTimeout(timer);
+  }, [visible]);
+
+  const handleContinue = () => {
+    if (!dismissable) return;
+    onContinue();
+  };
+
   return (
     <Modal visible={visible} transparent animationType="fade" statusBarTranslucent>
-      <Pressable style={styles.overlay} onPress={onContinue}>
+      <Pressable style={styles.overlay} onPress={handleContinue}>
         <View style={styles.card}>
           <Text style={styles.roundLabel}>ROUND {currentRound}</Text>
 
