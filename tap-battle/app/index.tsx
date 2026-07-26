@@ -20,7 +20,7 @@ export default function SetupScreen() {
   const router = useRouter();
   const [p1Name, setP1Name] = useState('');
   const [p2Name, setP2Name] = useState('');
-  const [timeLimit, setTimeLimit] = useState<GameConfig['timeLimit']>(15);
+  const [timeLimit, setTimeLimit] = useState<GameConfig['timeLimit']>(5);
   const [showSettings, setShowSettings] = useState(false);
 
   const handleStart = () => {
@@ -43,14 +43,11 @@ export default function SetupScreen() {
       >
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           <View style={styles.titleBlock}>
-            <View style={styles.titleRow}>
-              <Text style={[styles.sword, { transform: [{ rotate: '40deg' }] }]}>🗡</Text>
-              <View>
-                <Text style={[styles.titleWord, { color: Colors.p1 }]}>TAP</Text>
-                <Text style={[styles.titleWord, { color: Colors.p2 }]}>BATTLE</Text>
-              </View>
-              <Text style={[styles.sword, { transform: [{ rotate: '-40deg' }] }]}>🗡</Text>
+            <View style={styles.tapRow}>
+              <Text style={[styles.titleWord, { color: Colors.p1 }]}>TAP</Text>
+              <Text style={styles.sword}>⚔️</Text>
             </View>
+            <Text style={[styles.titleWord, { color: Colors.p2 }]}>BATTLE</Text>
           </View>
 
           <View style={styles.inputsBlock}>
@@ -133,10 +130,10 @@ const styles = StyleSheet.create({
   titleBlock: {
     marginBottom: 48,
   },
-  titleRow: {
+  tapRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 16,
+    gap: 12,
   },
   titleWord: {
     fontSize: 80,
