@@ -7,23 +7,19 @@ interface CenterBarProps {
   taps: { p1: number; p2: number };
   roundWins: { p1: number; p2: number };
   currentRound: number;
-  p1Name: string;
-  p2Name: string;
 }
 
-export function CenterBar({ timeLeft, taps, roundWins, currentRound, p1Name, p2Name }: CenterBarProps) {
+export function CenterBar({ timeLeft, taps, roundWins, currentRound }: CenterBarProps) {
   const totalTaps = taps.p1 + taps.p2;
   const p1Progress = totalTaps === 0 ? 0.5 : taps.p1 / totalTaps;
 
   return (
     <View style={styles.container} pointerEvents="box-none">
-      {/* Progress bar */}
       <View style={styles.progressTrack} pointerEvents="none">
         <View style={[styles.progressFill, { flex: p1Progress }]} />
         <View style={[styles.progressFillP2, { flex: 1 - p1Progress }]} />
       </View>
 
-      {/* Score row */}
       <View style={styles.scoreRow} pointerEvents="none">
         <Text style={styles.scoreText}>{taps.p1}</Text>
         <View style={styles.centerInfo}>

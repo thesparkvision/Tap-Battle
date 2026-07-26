@@ -15,12 +15,11 @@ export function TapZone({ player, tapCount, onTap, disabled, playerName }: TapZo
   const [flash, setFlash] = useState(false);
 
   const handlePress = useCallback(() => {
-    if (disabled) return;
     onTap();
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setFlash(true);
     setTimeout(() => setFlash(false), 80);
-  }, [disabled, onTap]);
+  }, [onTap]);
 
   const bgColor = player === 'p1' ? Colors.p1 : Colors.p2;
   const flashColor = player === 'p1' ? Colors.p1Dark : Colors.p2Dark;
@@ -33,6 +32,7 @@ export function TapZone({ player, tapCount, onTap, disabled, playerName }: TapZo
         player === 'p1' && styles.rotated,
       ]}
       onPress={handlePress}
+      disabled={disabled}
     >
       <View style={styles.content}>
         <Text style={styles.playerName}>{playerName}</Text>

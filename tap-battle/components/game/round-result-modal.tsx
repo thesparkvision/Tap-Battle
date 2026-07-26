@@ -23,8 +23,15 @@ export function RoundResultModal({
   p2Name,
   onContinue,
 }: RoundResultModalProps) {
-  const winnerName = roundWinner === 'p1' ? p1Name : roundWinner === 'p2' ? p2Name : null;
-  const winnerColor = roundWinner === 'p1' ? Colors.p1 : roundWinner === 'p2' ? Colors.p2 : Colors.timerText;
+  let winnerName: string | null = null;
+  let winnerColor = Colors.timerText;
+  if (roundWinner === 'p1') {
+    winnerName = p1Name;
+    winnerColor = Colors.p1;
+  } else if (roundWinner === 'p2') {
+    winnerName = p2Name;
+    winnerColor = Colors.p2;
+  }
 
   return (
     <Modal visible={visible} transparent animationType="fade" statusBarTranslucent>

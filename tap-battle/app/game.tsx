@@ -34,7 +34,6 @@ export default function GameScreen() {
 
   const engine = useGameEngine(config);
 
-  // Tournament end screen
   if (engine.phase === 'tournament-end') {
     const winner = engine.tournamentWinner;
     const winnerName = winner === 'p1' ? config.p1Name : config.p2Name;
@@ -82,8 +81,6 @@ export default function GameScreen() {
         taps={engine.taps}
         roundWins={engine.roundWins}
         currentRound={engine.currentRound}
-        p1Name={config.p1Name}
-        p2Name={config.p2Name}
       />
 
       <TapZone
@@ -115,7 +112,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.background,
   },
-  // Tournament end styles
   victoryContainer: {
     flex: 1,
     backgroundColor: Colors.background,
