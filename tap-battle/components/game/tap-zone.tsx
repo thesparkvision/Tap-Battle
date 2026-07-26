@@ -32,8 +32,7 @@ export function TapZone({ player, tapCount, onTap, disabled, playerName }: TapZo
         { backgroundColor: flash ? flashBg : zoneBg },
         player === 'p1' && styles.rotated,
       ]}
-      onStartShouldSetResponder={() => !disabled}
-      onResponderGrant={handleTouch}
+      onTouchStart={() => { if (!disabled) handleTouch(); }}
     >
       <View style={styles.content}>
         <Text style={[styles.tapCount, { color: accentColor, fontVariant: ['tabular-nums'] }]}>
