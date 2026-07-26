@@ -14,7 +14,7 @@ import { useRouter } from 'expo-router';
 import { Colors } from '@/constants/theme';
 import { GameConfig } from '@/types/game';
 
-const TIME_OPTIONS: GameConfig['timeLimit'][] = [20, 30, 60];
+const TIME_OPTIONS: GameConfig['timeLimit'][] = [10, 20, 30];
 const TOURNAMENT_OPTIONS: GameConfig['tournamentLength'][] = [1, 3, 5];
 
 function tournamentLabel(n: GameConfig['tournamentLength']): string {
