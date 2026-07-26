@@ -76,7 +76,7 @@ export default function GameScreen() {
         playerName={config.p1Name}
       />
 
-      <CenterBar timeLeft={engine.timeLeft} />
+      <CenterBar timeLeft={engine.timeLeft} timeLimit={config.timeLimit} />
 
       <TapZone
         player="p2"
