@@ -46,6 +46,14 @@ export default function GameScreen() {
   }, [engine.countdown, engine.phase, sounds]);
 
   useEffect(() => {
+    if (engine.phase === 'playing') {
+      sounds.startMusic();
+    } else {
+      sounds.pauseMusic();
+    }
+  }, [engine.phase]);
+
+  useEffect(() => {
     if (engine.phase === 'round-end' && engine.roundWinner) {
       sounds.playRoundEnd(engine.roundWinner);
     }
@@ -53,6 +61,7 @@ export default function GameScreen() {
 
   useEffect(() => {
     if (engine.phase === 'tournament-end') {
+      sounds.stopMusic();
       sounds.playVictory();
     }
   }, [engine.phase, sounds]);
@@ -66,6 +75,7 @@ export default function GameScreen() {
       <SafeAreaView style={[styles.victoryContainer, { backgroundColor: winnerBg }]}>
         <StatusBar hidden />
         <View style={styles.victoryContent}>
+          <Text style={styles.trophy}>🏆</Text>
           <Text style={styles.championLabel}>TOURNAMENT CHAMPION</Text>
           <Text style={styles.championName}>{winnerName}</Text>
           <Text style={styles.seriesResult}>
@@ -144,6 +154,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     gap: 16,
+  },
+  trophy: {
+    fontSize: 72,
+    marginBottom: 8,
   },
   championLabel: {
     fontSize: 12,
