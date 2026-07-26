@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   View,
   Text,
@@ -9,6 +9,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useGameEngine } from '@/hooks/use-game-engine';
+import { useSounds } from '@/hooks/use-sounds';
 import { TapZone } from '@/components/game/tap-zone';
 import { CenterBar } from '@/components/game/center-bar';
 import { CountdownOverlay } from '@/components/game/countdown-overlay';
@@ -33,6 +34,28 @@ export default function GameScreen() {
   };
 
   const engine = useGameEngine(config);
+  const sounds = useSounds();
+
+  useEffect(() => {
+    if (engine.phase !== 'countdown') return;
+    if (typeof engine.countdown === 'number') {
+      sounds.playCountdownBeep(engine.countdown);
+    } else {
+      sounds.playGo();
+    }
+  }, [engine.countdown, engine.phase, sounds]);
+
+  useEffect(() => {
+    if (engine.phase === 'round-end' && engine.roundWinner) {
+      sounds.playRoundEnd(engine.roundWinner);
+    }
+  }, [engine.phase, engine.roundWinner, sounds]);
+
+  useEffect(() => {
+    if (engine.phase === 'tournament-end') {
+      sounds.playVictory();
+    }
+  }, [engine.phase, sounds]);
 
   if (engine.phase === 'tournament-end') {
     const winner = engine.tournamentWinner;
