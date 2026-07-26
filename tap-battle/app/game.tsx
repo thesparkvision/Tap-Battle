@@ -1,10 +1,11 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   TouchableOpacity,
   StatusBar,
+  Dimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -35,7 +36,6 @@ export default function GameScreen() {
 
   const engine = useGameEngine(config);
   const sounds = useSounds();
-  const containerHeightRef = useRef(0);
   const [p1Flash, setP1Flash] = useState(false);
   const [p2Flash, setP2Flash] = useState(false);
 
@@ -51,11 +51,11 @@ export default function GameScreen() {
 
   const handleTouch = useCallback((e: any) => {
     if (engine.phase !== 'playing') return;
-    const h = containerHeightRef.current;
+    const mid = Dimensions.get('window').height / 2;
     const { changedTouches } = e.nativeEvent;
     for (let i = 0; i < changedTouches.length; i++) {
       const touch = changedTouches[i];
-      const player: 'p1' | 'p2' = touch.locationY < h / 2 ? 'p1' : 'p2';
+      const player: 'p1' | 'p2' = touch.pageY < mid ? 'p1' : 'p2';
       engine.handleTap(player);
       triggerFlash(player);
     }
@@ -120,7 +120,6 @@ export default function GameScreen() {
   return (
     <View
       style={styles.gameContainer}
-      onLayout={(e) => { containerHeightRef.current = e.nativeEvent.layout.height; }}
       onTouchStart={handleTouch}
     >
       <StatusBar hidden />
