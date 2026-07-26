@@ -76,11 +76,8 @@ export default function GameScreen() {
         <StatusBar hidden />
         <View style={styles.victoryContent}>
           <Text style={styles.trophy}>🏆</Text>
-          <Text style={styles.championLabel}>TOURNAMENT CHAMPION</Text>
+          <Text style={styles.championLabel}>WINNER</Text>
           <Text style={styles.championName}>{winnerName}</Text>
-          <Text style={styles.seriesResult}>
-            {engine.roundWins.p1} — {engine.roundWins.p2}
-          </Text>
         </View>
 
         <View style={styles.victoryActions}>
@@ -128,7 +125,6 @@ export default function GameScreen() {
         visible={engine.phase === 'round-end'}
         roundWinner={engine.roundWinner}
         taps={engine.taps}
-        roundWins={engine.roundWins}
         currentRound={engine.currentRound}
         p1Name={config.p1Name}
         p2Name={config.p2Name}

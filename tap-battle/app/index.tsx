@@ -14,20 +14,13 @@ import { useRouter } from 'expo-router';
 import { Colors } from '@/constants/theme';
 import { GameConfig } from '@/types/game';
 
-const TIME_OPTIONS: GameConfig['timeLimit'][] = [10, 20, 30];
-const TOURNAMENT_OPTIONS: GameConfig['tournamentLength'][] = [1, 3, 5];
-
-function tournamentLabel(n: GameConfig['tournamentLength']): string {
-  if (n === 1) return '1 Round';
-  return `Best of ${n}`;
-}
+const TIME_OPTIONS: GameConfig['timeLimit'][] = [5, 10, 15];
 
 export default function SetupScreen() {
   const router = useRouter();
   const [p1Name, setP1Name] = useState('');
   const [p2Name, setP2Name] = useState('');
-  const [timeLimit, setTimeLimit] = useState<GameConfig['timeLimit']>(30);
-  const [tournamentLength, setTournamentLength] = useState<GameConfig['tournamentLength']>(3);
+  const [timeLimit, setTimeLimit] = useState<GameConfig['timeLimit']>(15);
   const [showSettings, setShowSettings] = useState(false);
 
   const handleStart = () => {
@@ -37,7 +30,7 @@ export default function SetupScreen() {
         p1Name: p1Name.trim() || 'Player 1',
         p2Name: p2Name.trim() || 'Player 2',
         timeLimit: String(timeLimit),
-        tournamentLength: String(tournamentLength),
+        tournamentLength: '1',
       },
     });
   };
@@ -50,9 +43,14 @@ export default function SetupScreen() {
       >
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           <View style={styles.titleBlock}>
-            <Text style={[styles.titleWord, { color: Colors.p1 }]}>TAP</Text>
-            <Text style={styles.titleVs}>⚔</Text>
-            <Text style={[styles.titleWord, { color: Colors.p2 }]}>BATTLE</Text>
+            <View style={styles.titleRow}>
+              <Text style={[styles.sword, { transform: [{ rotate: '40deg' }] }]}>🗡</Text>
+              <View>
+                <Text style={[styles.titleWord, { color: Colors.p1 }]}>TAP</Text>
+                <Text style={[styles.titleWord, { color: Colors.p2 }]}>BATTLE</Text>
+              </View>
+              <Text style={[styles.sword, { transform: [{ rotate: '-40deg' }] }]}>🗡</Text>
+            </View>
           </View>
 
           <View style={styles.inputsBlock}>
@@ -110,23 +108,7 @@ export default function SetupScreen() {
                 </View>
               </View>
 
-              <View style={styles.section}>
-                <Text style={styles.label}>FORMAT</Text>
-                <View style={styles.optionRow}>
-                  {TOURNAMENT_OPTIONS.map(n => (
-                    <TouchableOpacity
-                      key={n}
-                      style={[styles.optionBtn, tournamentLength === n && styles.optionBtnActive]}
-                      onPress={() => setTournamentLength(n)}
-                    >
-                      <Text style={[styles.optionText, tournamentLength === n && styles.optionTextActive]}>
-                        {tournamentLabel(n)}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
               </View>
-            </View>
           )}
 
           <TouchableOpacity style={styles.startBtn} onPress={handleStart}>
@@ -151,15 +133,19 @@ const styles = StyleSheet.create({
   titleBlock: {
     marginBottom: 48,
   },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 16,
+  },
   titleWord: {
     fontSize: 80,
     fontWeight: '900',
     lineHeight: 84,
     letterSpacing: -3,
   },
-  titleVs: {
-    fontSize: 36,
-    lineHeight: 48,
+  sword: {
+    fontSize: 44,
     color: Colors.muted,
   },
   inputsBlock: {

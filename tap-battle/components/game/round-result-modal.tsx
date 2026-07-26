@@ -6,7 +6,6 @@ interface RoundResultModalProps {
   visible: boolean;
   roundWinner: 'p1' | 'p2' | 'draw' | null;
   taps: { p1: number; p2: number };
-  roundWins: { p1: number; p2: number };
   currentRound: number;
   p1Name: string;
   p2Name: string;
@@ -18,7 +17,6 @@ export function RoundResultModal({
   visible,
   roundWinner,
   taps,
-  roundWins,
   currentRound,
   p1Name,
   p2Name,
@@ -82,12 +80,6 @@ export function RoundResultModal({
               <Text style={styles.scoreNum}>{taps.p2}</Text>
             </View>
           </View>
-
-          <View style={styles.divider} />
-
-          <Text style={styles.seriesText}>
-            Series  {roundWins.p1} — {roundWins.p2}
-          </Text>
 
           <Text style={styles.hint}>
             {isFinalRound ? 'tap to see results' : 'tap anywhere to continue'}
@@ -165,12 +157,6 @@ const styles = StyleSheet.create({
     fontSize: 20,
     color: Colors.border,
     fontWeight: '600',
-  },
-  seriesText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: Colors.white,
-    letterSpacing: 2,
   },
   hint: {
     marginTop: 24,

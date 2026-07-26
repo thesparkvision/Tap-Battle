@@ -3,7 +3,7 @@ export type GamePhase = 'idle' | 'countdown' | 'playing' | 'round-end' | 'tourna
 export interface GameConfig {
   p1Name: string;
   p2Name: string;
-  timeLimit: 10 | 20 | 30;
+  timeLimit: 5 | 10 | 15;
   tournamentLength: 1 | 3 | 5;
 }
 
